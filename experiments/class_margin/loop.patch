@@ -1,0 +1,86 @@
+--- closed/loop.cc
++++ class_margin/loop.cc
+@@ -12,14 +12,17 @@
+ #include <deque>
+ using namespace ns3;
+ using namespace std;
+-constexpr double START=100.,WIRE=8.,TIMER=20.;
++#include "decision.h"
++constexpr double START=100.,TIMER=20.;
++static double WIRE=8.;
+ static double now(){return Simulator::Now().GetNanoSeconds()*1e-6-START;}
+ static Time dt(double ms){return NanoSeconds(llround(ms*1e6));}
+ struct Task {
+     double at,slo,nominal,work;
+     double edge=-1,start=-1,ready=-1,finish=-1;
+     string end="pending";
+-    int cores=0;
++    int cores=0,avail=0,competing=0;
++    double left=-1,cv=-1,alpha=0,B=-1,dl=-1,high=-1;
+     double deadline()const{return at+slo;}
+     double scale()const{return nominal==36?1:1.4;}
+ };
+@@ -68,7 +71,9 @@
+     pump();
+ }
+ static void done(unsigned id){
+-    busy-=jobs[id].cores;
++    auto& t=jobs[id];
++    edge::observe(edge::work[t.nominal!=36],(now()-t.start)*(t.cores==2?1.6:1.));
++    busy-=t.cores;
+     NS_ABORT_MSG_IF(busy<0,"negative busy");
+     Simulator::Schedule(dt(WIRE),[id](){jobs[id].ready=now();enqueue(id);});
+     dispatch();
+@@ -82,12 +87,12 @@
+         double remaining=t.deadline()-now();
+         double normal=point();
+         double high=normal+(errors.empty()?0:max(0.,quant(errors,.9)));
+-        if(remaining<=0 || ((busy>0||!cpu.empty()) &&
+-              t.nominal/(free>=2?1.6:1.)+normal*t.scale()>remaining)){
+-            record(id,"drop");continue;
+-        }
++        t.left=remaining;t.avail=free;t.competing=busy>0||!cpu.empty();
++        auto d=edge::decide(t.nominal,t.scale(),t.slo,remaining,free,t.competing,normal,high,queued/capacity);
++        t.cv=d.cv;t.alpha=d.alpha;t.B=queued/capacity;t.dl=normal;t.high=high;
++        if(!d.cores){record(id,"drop");continue;}
+         t.start=now();
+-        t.cores=(free>=2 && remaining-t.nominal-high*t.scale()<.1*t.slo)?2:1;
++        t.cores=d.cores;
+         busy+=t.cores;
+         NS_ABORT_MSG_IF(busy>capacity,"allocation");
+         double cost=t.work/(t.cores==2?1.6:1.);
+@@ -112,7 +117,11 @@
+     successful=ok;
+     rssi=ok?b.signal:-300;
+     feedback=now();
+-    if(!b.uplink) observeDL(id,now()-jobs[id].ready);
++    if(!b.uplink){
++        observeDL(id,now()-jobs[id].ready);
++        // A failed transmission cannot deliver within any remaining budget.
++        edge::observe(edge::down[jobs[id].nominal!=36],ok?WIRE+now()-jobs[id].ready:INFINITY);
++    }
+     if(!ok)record(id,b.uplink?"ul_fail":"dl_fail");
+     else if(b.uplink){
+         Simulator::Schedule(dt(WIRE),[id](){
+@@ -192,8 +201,10 @@
+     }
+ }
+ int main(int argc,char** argv){
+-    if(argc<3)return 2;
+-    policy=argv[2];verbose=argc>3;
++    if(argc!=4)return 2;
++    edge::arm=argv[2];WIRE=stod(argv[3]);policy="wide";
++    if(WIRE<0 || !isfinite(WIRE)) return 7;
++    if(edge::arm!="base" && edge::arm!="margin" && edge::arm!="split" && edge::arm!="class" && edge::arm!="adaptive") return 8;
+     if(policy!="radio"&&policy!="wide"&&policy!="cross"&&policy!="ideal"&&policy!="deadline")return 3;
+     RngSeedManager::SetSeed(8249);RngSeedManager::SetRun(stoul(argv[1]));
+     Config::SetDefault("ns3::WifiMacQueue::MaxDelay",TimeValue(MilliSeconds(20)));
+@@ -240,7 +251,7 @@
+     cout<<setprecision(12)<<tx<<" "<<tx2<<" "<<tx7<<" "<<ulCount<<" "<<dlCount<<" "<<asked7<<" "<<urgentCount<<" "<<wideDiff<<" "<<urgDiff<<" "<<dlDiff<<" "<<coreTime<<"\n";
+     for(auto& t:jobs){
+         NS_ABORT_MSG_IF(t.end=="pending"||t.finish<t.at,"lost task");
+-        cout<<t.end<<" "<<t.finish-t.at<<" "<<t.cores<<" "<<t.edge<<" "<<t.start<<" "<<t.ready<<"\n";
++        cout<<t.end<<" "<<t.finish-t.at<<" "<<t.cores<<" "<<t.edge<<" "<<t.start<<" "<<t.ready<<" "<<t.left<<" "<<t.avail<<" "<<t.competing<<" "<<t.cv<<" "<<t.alpha<<" "<<t.B<<" "<<t.dl<<" "<<t.high<<"\n";
+     }
+     Simulator::Destroy();
+ }

@@ -1,0 +1,110 @@
+{
+  "sources": {
+    "1": {
+      "input": {
+        "channels.csv": "8ddb22cd6ea2367cda995bb39d14fd288e9139f8eb6d23f05902261bfff96934",
+        "mobility.csv": "16da5fcbd73005e7bfb6080c629086bd2ac84b0bfd3c73f517e2e89afd15ac1c"
+      },
+      "trajectory": "0ec38b0e87921dcacce170a74f45a6d3bd6a51132a8dcaf4dc4f48e88bed8e17",
+      "frames": 400
+    },
+    "2": {
+      "input": {
+        "channels.csv": "4baf682e3c3fac9b7eaf9ccd2fbefe2894d3893ae703e3583948deba7645240c",
+        "mobility.csv": "fd1829f159e14b5a646652fdb30f2fb8193ec7eefc87bb6ce2e05e936eb05c8f"
+      },
+      "trajectory": "2618bad54c093774cb869c58ae9e47e64f932bdf9a9e7009df2cbbd51eae53da",
+      "frames": 434
+    },
+    "3": {
+      "input": {
+        "channels.csv": "fb05c5b9ca1d3abfcba5b0e0f12e5fbbd688a022e1f8d093c50b42a7227575f9",
+        "mobility.csv": "c276061d12d5a9de2d90a40d80e2d0795ef6ffbb8bd0c792dd43fec2e8fe0aeb"
+      },
+      "trajectory": "41684a587ab79ac6183d7e5a63d8e81b7332a670778380eadb2e3e535cf2125a",
+      "frames": 527
+    },
+    "4": {
+      "input": {
+        "channels.csv": "52fef1c6321cfbfb88d3f4110eb53cf38ef2ed3c3c0241176c7cfd75a8b50396",
+        "mobility.csv": "45cac85445e5eaeb673a32800ca65c62c5472d77a0e81ec7f14c97c28f43edbc"
+      },
+      "trajectory": "299a54fd70ff4e0bd56bdbf38fb8781705acfbedf7f08c14070eb5330fcd5a96",
+      "frames": 717
+    },
+    "5": {
+      "input": {
+        "channels.csv": "5d2144423d381e31f52ead33acd1a6acb6f7f3746bc190068e4ec0c1e5c0509f",
+        "mobility.csv": "f7ec7aec3823e214434ba629ac3a9915b1ecf17f29461734ff0abe11fb9b0eb0"
+      },
+      "trajectory": "06f4263e5f5126326ca7645fa956336c9a3796523e3a296640a1fbf6426fd6ad",
+      "frames": 660
+    },
+    "6": {
+      "input": {
+        "channels.csv": "357432e2d99733e56056230ad8c9c81a9e80cdf92787f71fabada2fd8207daa4",
+        "mobility.csv": "4fb1b45077edb6de745d6c54f3a47fed296cd50b84e7e3ddd9dd332a8a542e31"
+      },
+      "trajectory": "62998f5226f06a0e5cabc35291f257dffb200027c4b7f55f21605f9d9b2929c8",
+      "frames": 751
+    }
+  },
+  "seeds": [
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139
+  ],
+  "speeds": [
+    1.0,
+    0.75,
+    1.25
+  ],
+  "mcs": [
+    2,
+    7,
+    0
+  ],
+  "ns3": "3.47",
+  "binary": "032179b357464e8b43ae8c2bd622694a76790078af48a58af3774b91545363fd",
+  "code": "65975edc4f5211ff66e3ac8d3267492fc1fd84f3690609098f1c4bbc2af2e11c",
+  "script": "6827230624a26024fb0bf27fe6ee422d1cc1e98c93df31b882a5754ca11a6380",
+  "dynamic": "0 starts at 2. Both prior bursts must finish. Enter 7 at -63 dBm, hold until below -65 dBm.",
+  "primary": "original speed, E, 8 ms extra each direction, route/load macro average, paired by seed",
+  "inputs": {
+    "R1_x1.csv": "163b97ae93e00fab2d6fc90099a31255e643ac5730a34a396632dd36ffc5af7c",
+    "R4_x1.25.csv": "19909444840debc9ff01adfdd5ce57b8a7e5dae649d1613b2f6f6f53308bf78a",
+    "R6_x1.25.csv": "7cf038033cddad0ee09b762c233f7dbaafedb2141b17b0454b00ee21b151e22b",
+    "R3_x0.75.csv": "968b17960a5a7cb48d5d7ad22260d27b0dae325106d7074a599b6ad343b0debb",
+    "R6_x0.75.csv": "b199086e4777e2c1c14773613ca46d25bf51644d7305a2fd8e37fdf243946c45",
+    "R6_x1.csv": "3b6554806d986262479e9ca22e848685d108e9490a62122da6edef5eea9d9984",
+    "R5_x1.25.csv": "6152bf010a78931ff795fd2fded16c7808381106508bdff440a013430593a3c1",
+    "R5_x1.csv": "3c61ebba410ca8a25591cd92985d90d5cb406e3a4a00a35348c77690f2472150",
+    "R3_x1.25.csv": "6f1710b4d9d0fe6abdc3a94fd9bc97ad9ec1982a8d11d3410761f20cb6447771",
+    "R1_x1.25.csv": "9ab53b9f0f2cb68e3b4375ec3cb8813f1042c851bba3af2de0363ce9929ce694",
+    "R4_x1.csv": "f1c059548c33174a8ce17fafabbd45ed205836a3d7b44107f255161fdf9bb08a",
+    "R4_x0.75.csv": "2ebeb6746a9788a48188cd235205a6e7ab628824b69324bb5526bb1ac8e31f78",
+    "R2_x1.25.csv": "45aff0114611b5a2b094025216898db77de6ff663445f85fca6c226e6dba3807",
+    "R5_x0.75.csv": "5f1b561ede9aeed95636044551cf1cdd7246e4a8a47669be7a3bffe9bee76584",
+    "R2_x0.75.csv": "4855f2ec4b69f375734eb23ad388661a75d9cee9e3583429da17a7b79df1085e",
+    "R2_x1.csv": "e253f4c4ca0f53eb8f54abc8f6960248c4c34aeae6c34e693c7e2d139c6f6332",
+    "R3_x1.csv": "eaec53d795015fa2d0908d97ccaef73df2a30154b86cf89f864c5bc78cba23bb",
+    "R1_x0.75.csv": "0432cbc858be81166005d4cca66cfc31c37c53f621953625871d485e3abadf76"
+  }
+}

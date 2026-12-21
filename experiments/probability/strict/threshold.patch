@@ -1,0 +1,13 @@
+--- decision.h
++++ strict/decision.h
+@@ -29,8 +29,8 @@
+         }
+         double n=double(w.size()*net.size());
+         d.p1=a/n; d.p2=b/n;
+-        if(arm=="drop" || arm=="both") d.discard=(fast?b:a)<.30*n;
+-        if(arm=="boost" || arm=="both") d.boost=fast && (b-a)>=.20*n;
++        if(arm=="strict") d.discard=(fast?b:a)*10 < 7*n;
++        if(arm=="margin") d.discard=1.12*nominal/(fast?1.6:1.)+pointDL*scale>left;
+     }
+     if(left>0 && !(competing && d.discard))d.cores=d.boost?2:1;
+     return d;

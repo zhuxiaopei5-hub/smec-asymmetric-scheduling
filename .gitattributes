@@ -1,0 +1,2 @@
+# SHA-256 fingerprints cover the original CSV bytes, including CRLF.
+fixtures/radio/*.csv -text whitespace=cr-at-eol

@@ -1,8 +1,44 @@
 # SMEC 边缘调度实验
 
-本仓库研究边缘服务器如何结合可用核数与队列积压，决定是否提前丢弃请求。五组对照共享 EDF 调度、加速规则与合成网络轨迹。历史组通过 C++ 接口调用 SMEC 的历史统计和丢弃函数。实验范围限于边缘调度仿真，未运行完整 5G 测试床。
+本仓库研究边缘服务器如何结合可用核数、排队压力和任务类别，决定是否提前丢弃请求。最新实验采用 ns-3.47 模拟 Wi-Fi 802.11ax 收发和动态多核 CPU 调度。早期实验通过 C++ 接口调用 SMEC 的历史统计和丢弃函数。两者的适用范围不同，均未复现完整 5G 测试床。
 
-## 当前五组实验
+## 最新实验 · 按任务类别调整计算余量
+
+[分类调度判据](experiments/class_margin/decision.h)在边缘派发时为短任务设置 12% 余量上限，为长任务设置 12% 起点。预热后，积压和近期同类任务的计算耗时波动共同决定实际余量。无线选档和加速逻辑保持相同。五组包括零余量、固定 12%、上一版自适应、固定分类 6% / 18% 和分类自适应。
+
+### 从仓库复跑分类实验
+
+在 Linux 上从仓库根目录执行。需要 Python 3.11+、GNU patch、支持 C++23 的 g++ 和已构建的 ns-3.47 默认配置。构建脚本从 `NS3_HOME/build/include` 和 `NS3_HOME/build/lib` 读取头文件与动态库，未设置时使用相邻的 `../ns-3.47`。绘图需要 matplotlib 及中文字体。
+
+```bash
+python3 -m unittest discover -s tests -v
+mkdir -p build
+g++ -std=c++17 experiments/class_margin/test_decision.cc -o build/test-class
+./build/test-class
+bash experiments/class_margin/build.sh build/class-margin
+python3 -m experiments.class_margin.check fixtures/radio build/class-margin results/class-repeat fixtures/adaptive --parity
+```
+
+最后一条命令只回放三组基线。完整实验需使用新的输出目录，可按机器资源调整并发数。
+
+```bash
+OUT=results/class-repeat
+python3 -m experiments.class_margin.run --source fixtures/radio --binary build/class-margin --output "$OUT" --workers 4
+python3 -m experiments.class_margin.check fixtures/radio build/class-margin "$OUT" fixtures/adaptive
+python3 -m experiments.class_margin.stats "$OUT" fixtures/radio
+python3 -m experiments.class_margin.plot "$OUT"
+```
+
+[实验配置](experiments/class_margin/run.py)包含固定负载 450 次、动态切换 240 次。达标率分母为全部生成请求。查看 `targets.csv`、`means.csv`、`paired.csv`、`seeds.csv` 和 `class-margin.png`。固定负载下分类自适应达标率为 78.043%，动态切换下为 73.259%。相对固定 12%，短任务达标率分别提高 0.471 和 0.516 个百分点，长任务分别下降 0.193 和 0.465 个百分点。动态实验有 7/8 个种子的总体达标率超过固定 12%，未达到每个种子都超过的目标。
+
+### 代码与输入
+
+- [移动链路](experiments/mobility)和[无线选档](experiments/rate)生成探测轨迹。[车辆回放](smecsim/vehicle.py)研究相同无线输入下的边缘策略差异。
+- [闭环模拟器](experiments/closed/loop.cc)按请求模拟上传、边缘派发、执行和返回。[概率调度](experiments/probability)、[自适应余量](experiments/adaptive)及[分类余量](experiments/class_margin)各自在构建时将补丁应用于临时文件。
+- [无线输入](fixtures/radio)保留宝安六条仿真路线、三种速度的 SUMO / Sionna 派生信道序列和原始校验清单。分类实验只用原速。可以直接复跑该实验，无需重新生成道路、射线或探测轨迹。
+- [回归样本](fixtures/adaptive/tasks)包含上一版种子 170、路线 R1、负载 0.55 的三份压缩日志，每份 1,885 条请求，用于核对三组保留策略。其他批量日志在本地生成。
+
+## 早期合成网络五组实验
 
 | 组别 | 计算耗时估计 | 丢弃时的下行估计 |
 |---|---|---|
@@ -14,7 +50,7 @@
 
 [仿真入口](smecsim/joint.py)使用开发种子 70–79 选择积压阈值，随后固定参数并使用 80–99 做独立测试。主场景为动态 2～4 核、同类计算量变异系数 30%。[统计脚本](smecsim/joint_stats.py)使用全部生成请求作为达标率分母，按种子做配对重采样。
 
-## 从新克隆的仓库复验
+## 复验早期合成网络实验
 
 基础单元测试可直接执行 `python3 -m unittest discover -s tests -v`。完整实验使用 Linux、Python 3.11+、g++、Git 和 Python venv。请从项目根目录运行。下面的克隆命令用于首次获取 [SMEC edge-manager](https://github.com/smec-project/edge-manager/tree/09237685f2f350a5f06832aac4812b93b76235cb)，已有同一版本时跳过克隆。
 
@@ -33,7 +69,7 @@ bash experiments/compute/build.sh .venv/smec-history.so
 .venv/bin/python experiments/compute/plot_joint.py results/joint-repeat
 ```
 
-完整实验含 360 次开发运行和 10,800 次测试。重复执行请换用空的新路径。查看输出目录下的 `frozen.json`、`averages.csv`、`paired.csv` 与 `joint.png`。中文图表建议安装 Noto Sans CJK 字体。仓库只跟踪两份回归测试依赖的合成数据，分别位于 `results/compute-us/runs.csv` 和 `results/compute-robust/runs.csv`。
+完整实验含 360 次开发运行和 10,800 次测试。重复执行请换用空的新路径。查看输出目录下的 `frozen.json`、`averages.csv`、`paired.csv` 与 `joint.png`。中文图表建议安装 Noto Sans CJK 字体。这一阶段跟踪两份回归测试依赖的合成数据，分别位于 `results/compute-us/runs.csv` 和 `results/compute-robust/runs.csv`。
 
 ## 早期实验
 
