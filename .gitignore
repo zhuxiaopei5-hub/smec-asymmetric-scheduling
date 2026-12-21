@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+*.so
+*.o
+*.log
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Keep only the paired regression inputs used by check_robust and check_joint.
+/results/*
+!/results/compute-us/
+!/results/compute-robust/
+/results/compute-us/*
+/results/compute-robust/*
+!/results/compute-us/runs.csv
+!/results/compute-robust/runs.csv
